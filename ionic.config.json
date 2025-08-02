@@ -1,0 +1,7 @@
+{
+  "name": "panaderia-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
