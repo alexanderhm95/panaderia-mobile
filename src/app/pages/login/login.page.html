@@ -1,0 +1,75 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Panadería Login</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="login-container">
+    <!-- Logo y título -->
+    <div class="logo-section">
+      <ion-icon name="storefront" class="logo-icon" color="primary"></ion-icon>
+      <h1>Panadería</h1>
+      <p>Sistema de Gestión</p>
+    </div>
+
+    <!-- Formulario de login -->
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
+      <ion-item class="login-item">
+        <ion-label position="floating">Usuario</ion-label>
+        <ion-input 
+          type="text" 
+          formControlName="username"
+          autocomplete="username">
+        </ion-input>
+      </ion-item>
+      
+      <ion-item class="login-item">
+        <ion-label position="floating">Contraseña</ion-label>
+        <ion-input 
+          [type]="showPassword ? 'text' : 'password'" 
+          formControlName="password"
+          autocomplete="current-password">
+        </ion-input>
+        <ion-button 
+          fill="clear" 
+          slot="end" 
+          (click)="togglePassword()"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <ion-icon [name]="showPassword ? 'eye-off' : 'eye'"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <!-- Botón de login -->
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        [disabled]="loginForm.invalid || isLoading"
+        class="login-button">
+        <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+        <span *ngIf="!isLoading">Iniciar Sesión</span>
+      </ion-button>
+    </form>
+
+    <!-- Usuarios de prueba -->
+    <ion-card class="demo-users-card">
+      <ion-card-header>
+        <ion-card-title>Usuarios de Prueba</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="demo-user" (click)="fillDemoUser('admin', 'admin123')">
+          <strong> Administrador:</strong> admin / admin123
+        </div>
+        <div class="demo-user" (click)="fillDemoUser('vendedor1', 'vendedor123')">
+          <strong> Vendedor:</strong> vendedor1 / vendedor123
+        </div>
+        <div class="demo-user" (click)="fillDemoUser('inventarista1', 'inventario123')">
+          <strong> Inventarista:</strong> inventarista1 / inventario123
+        </div>
+        <div class="demo-user" (click)="fillDemoUser('gerente1', 'gerente123')">
+          <strong> Gerente:</strong> gerente1 / gerente123
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,106 @@
+﻿<ion-header [translucent]=""true"">
+  <ion-toolbar>
+    <ion-title>Inventario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]=""true"">
+  <ion-refresher slot=""fixed"" (ionRefresh)=""doRefresh($event)"">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-header collapse=""condense"">
+    <ion-toolbar>
+      <ion-title size=""large"">Inventario</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class=""inventory-container"">
+    <!-- Segment para cambiar entre vistas -->
+    <ion-segment value=""movimientos"" (ionChange)=""segmentChanged($event)"">
+      <ion-segment-button value=""movimientos"">
+        <ion-label>Movimientos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value=""stock-bajo"">
+        <ion-label>Stock Bajo</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Barra de búsqueda -->
+    <ion-searchbar 
+      [(ngModel)]=""searchTerm""
+      (ionInput)=""onSearchChange($event)""
+      placeholder=""Buscar..."">
+    </ion-searchbar>
+
+    <!-- Loading spinner -->
+    <div *ngIf=""isLoading"" class=""loading-container"">
+      <ion-spinner></ion-spinner>
+    </div>
+
+    <!-- Vista de Movimientos -->
+    <div *ngIf=""selectedTab === 'movimientos' && !isLoading"">
+      <ion-list *ngIf=""movimientos.length > 0"">
+        <ion-item *ngFor=""let movimiento of movimientos"" button>
+          <ion-icon 
+            [name]=""movimiento.tipo_movimiento === 'entrada' ? 'checkmark' : movimiento.tipo_movimiento === 'salida' ? 'remove' : 'swap-horizontal'"" 
+            [color]=""getMovimientoColor(movimiento.tipo_movimiento)"" 
+            slot=""start"">
+          </ion-icon>
+          
+          <ion-label>
+            <h2>{{ movimiento.producto_nombre }}</h2>
+            <p>{{ movimiento.tipo_movimiento | titlecase }} - Cantidad: {{ movimiento.cantidad }}</p>
+            <p *ngIf=""movimiento.motivo"">{{ movimiento.motivo }}</p>
+          </ion-label>
+          
+          <ion-note slot=""end"">
+            <p>{{ formatDate(movimiento.fecha) }}</p>
+            <p *ngIf=""movimiento.precio_unitario"">{{ formatCurrency(movimiento.precio_unitario) }}</p>
+          </ion-note>
+        </ion-item>
+      </ion-list>
+
+      <div *ngIf=""movimientos.length === 0"" class=""no-data"">
+        <ion-text color=""medium"">
+          <p>No hay movimientos recientes</p>
+        </ion-text>
+      </div>
+    </div>
+
+    <!-- Vista de Stock Bajo -->
+    <div *ngIf=""selectedTab === 'stock-bajo' && !isLoading"">
+      <ion-list *ngIf=""productos.length > 0"">
+        <ion-item *ngFor=""let producto of productos"" button>
+          <ion-icon name=""warning"" color=""warning"" slot=""start""></ion-icon>
+          
+          <ion-label>
+            <h2>{{ producto.nombre }}</h2>
+            <p>{{ producto.descripcion }}</p>
+            <p>Categoría: {{ producto.categoria_nombre }}</p>
+          </ion-label>
+          
+          <ion-note slot=""end"">
+            <ion-badge [color]=""getStockColor(producto.stock_actual || 0)"">
+              Stock: {{ producto.stock_actual || 0 }}
+            </ion-badge>
+            <p>{{ formatCurrency(producto.precio) }}</p>
+          </ion-note>
+        </ion-item>
+      </ion-list>
+
+      <div *ngIf=""productos.length === 0"" class=""no-data"">
+        <ion-text color=""medium"">
+          <p>No hay productos con stock bajo</p>
+        </ion-text>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB para agregar movimiento -->
+  <ion-fab vertical=""bottom"" horizontal=""end"" slot=""fixed"">
+    <ion-fab-button>
+      <ion-icon name=""add""></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,479 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Clientes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh()">
+    <ion-refresher-content
+      pullingIcon="refresh-outline"
+      refreshingSpinner="crescent">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Controles de búsqueda y filtros -->
+  <div class="search-filter-container">
+    <ion-searchbar
+      placeholder="Buscar clientes..."
+      (ionInput)="onSearchChange()"
+      show-clear-button="focus">
+    </ion-searchbar>
+
+    <ion-item>
+      <ion-select
+        placeholder="Filtrar por..."
+        (ionChange)="onFilterChange()"
+        [value]="selectedFilter">
+        <ion-select-option value="all">Todos</ion-select-option>
+        <ion-select-option value="con-email">Con Email</ion-select-option>
+        <ion-select-option value="con-telefono">Con Teléfono</ion-select-option>
+        <ion-select-option value="con-direccion">Con Dirección</ion-select-option>
+        <ion-select-option value="recientes">Más Recientes</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
+
+  <!-- Loading spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <ion-text>
+      <p>Cargando clientes...</p>
+    </ion-text>
+  </div>
+
+  <!-- Estadísticas rápidas -->
+  <ion-card *ngIf="!isLoading && clientes.length > 0" class="stats-card">
+    <ion-card-content>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <ion-text color="primary">
+            <h3>{{ clientes.length }}</h3>
+            <p>Total Clientes</p>
+          </ion-text>
+        </div>
+        <div class="stat-item">
+          <ion-text color="success">
+            <h3>{{ clientes.filter(c => c.email).length }}</h3>
+            <p>Con Email</p>
+          </ion-text>
+        </div>
+        <div class="stat-item">
+          <ion-text color="secondary">
+            <h3>{{ clientes.filter(c => c.telefono).length }}</h3>
+            <p>Con Teléfono</p>
+          </ion-text>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Lista de clientes -->
+  <ion-list *ngIf="!isLoading && filteredClientes.length > 0">
+    <ion-item
+      *ngFor="let cliente of filteredClientes"
+      button
+      (click)="openDetailModal(cliente)">
+      
+      <!-- Avatar con iniciales -->
+      <div slot="start" class="cliente-avatar">
+        <ion-text color="primary">
+          <strong>{{ getClienteInitials(cliente) }}</strong>
+        </ion-text>
+      </div>
+
+      <ion-label>
+        <h2>{{ cliente.nombre }} {{ cliente.apellido }}</h2>
+        <p *ngIf="cliente.email">{{ cliente.email }}</p>
+        <p *ngIf="cliente.telefono">{{ cliente.telefono }}</p>
+        <div class="cliente-info">
+          <ion-chip *ngIf="hasContactInfo(cliente)" color="success" size="small">
+            <ion-label>Contacto Completo</ion-label>
+          </ion-chip>
+          <ion-text color="medium">
+            <small>Registrado: {{ formatDate(cliente.fecha_registro) }}</small>
+          </ion-text>
+        </div>
+      </ion-label>
+
+      <!-- Botones de acción -->
+      <div slot="end" class="action-buttons">
+        <ion-button
+          fill="clear"
+          size="small"
+          (click)=".stopPropagation(); openEditModal(cliente)">
+          <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button
+          fill="clear"
+          size="small"
+          color="danger"
+          (click)=".stopPropagation(); confirmDelete(cliente)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </ion-list>
+
+  <!-- Sin clientes -->
+  <div *ngIf="!isLoading && filteredClientes.length === 0" class="no-results">
+    <ion-icon name="person-outline" size="large" color="medium"></ion-icon>
+    <ion-text color="medium">
+      <h3>No se encontraron clientes</h3>
+      <p>{{ searchTerm ? 'Intenta con otros términos de búsqueda' : 'Comienza agregando tu primer cliente' }}</p>
+    </ion-text>
+    <ion-button *ngIf="!searchTerm" (click)="openCreateModal()" color="primary">
+      <ion-icon name="person-add-outline" slot="start"></ion-icon>
+      Agregar Cliente
+    </ion-button>
+  </div>
+
+  <!-- FAB para agregar cliente -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openCreateModal()" color="primary">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+
+<!-- Modal para crear cliente -->
+<ion-modal [isOpen]="isCreateModalOpen" (willDismiss)="closeModals()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Nuevo Cliente</ion-title>
+        <ion-button slot="end" fill="clear" (click)="closeModals()">
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-toolbar>
+    </ion-header>
+    
+    <ion-content>
+      <form [formGroup]="clienteForm" (ngSubmit)="createCliente()">
+        <div class="form-container">
+          <ion-item>
+            <ion-input
+              label="Nombre *"
+              labelPlacement="stacked"
+              formControlName="nombre"
+              placeholder="Ingresa el nombre"
+              [class.ion-invalid]="isFieldInvalid('nombre')"
+              errorText="{{ getFieldError('nombre') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Apellido *"
+              labelPlacement="stacked"
+              formControlName="apellido"
+              placeholder="Ingresa el apellido"
+              [class.ion-invalid]="isFieldInvalid('apellido')"
+              errorText="{{ getFieldError('apellido') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Email"
+              labelPlacement="stacked"
+              type="email"
+              formControlName="email"
+              placeholder="correo@ejemplo.com"
+              [class.ion-invalid]="isFieldInvalid('email')"
+              errorText="{{ getFieldError('email') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Teléfono"
+              labelPlacement="stacked"
+              type="tel"
+              formControlName="telefono"
+              placeholder="+1 234 567 8900"
+              [class.ion-invalid]="isFieldInvalid('telefono')"
+              errorText="{{ getFieldError('telefono') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Cédula"
+              labelPlacement="stacked"
+              formControlName="cedula"
+              placeholder="12345678"
+              [class.ion-invalid]="isFieldInvalid('cedula')"
+              errorText="{{ getFieldError('cedula') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Dirección"
+              labelPlacement="stacked"
+              formControlName="direccion"
+              placeholder="Dirección completa"
+              rows="2">
+            </ion-textarea>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Notas"
+              labelPlacement="stacked"
+              formControlName="notas"
+              placeholder="Notas adicionales"
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+        </div>
+
+        <div class="button-container">
+          <ion-button
+            expand="block"
+            type="submit"
+            [disabled]="!clienteForm.valid"
+            color="primary">
+            <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+            Crear Cliente
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Modal para editar cliente -->
+<ion-modal [isOpen]="isEditModalOpen" (willDismiss)="closeModals()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Editar Cliente</ion-title>
+        <ion-button slot="end" fill="clear" (click)="closeModals()">
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-toolbar>
+    </ion-header>
+    
+    <ion-content>
+      <form [formGroup]="clienteForm" (ngSubmit)="updateCliente()">
+        <div class="form-container">
+          <ion-item>
+            <ion-input
+              label="Nombre *"
+              labelPlacement="stacked"
+              formControlName="nombre"
+              placeholder="Ingresa el nombre"
+              [class.ion-invalid]="isFieldInvalid('nombre')"
+              errorText="{{ getFieldError('nombre') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Apellido *"
+              labelPlacement="stacked"
+              formControlName="apellido"
+              placeholder="Ingresa el apellido"
+              [class.ion-invalid]="isFieldInvalid('apellido')"
+              errorText="{{ getFieldError('apellido') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Email"
+              labelPlacement="stacked"
+              type="email"
+              formControlName="email"
+              placeholder="correo@ejemplo.com"
+              [class.ion-invalid]="isFieldInvalid('email')"
+              errorText="{{ getFieldError('email') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Teléfono"
+              labelPlacement="stacked"
+              type="tel"
+              formControlName="telefono"
+              placeholder="+1 234 567 8900"
+              [class.ion-invalid]="isFieldInvalid('telefono')"
+              errorText="{{ getFieldError('telefono') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-input
+              label="Cédula"
+              labelPlacement="stacked"
+              formControlName="cedula"
+              placeholder="12345678"
+              [class.ion-invalid]="isFieldInvalid('cedula')"
+              errorText="{{ getFieldError('cedula') }}">
+            </ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Dirección"
+              labelPlacement="stacked"
+              formControlName="direccion"
+              placeholder="Dirección completa"
+              rows="2">
+            </ion-textarea>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Notas"
+              labelPlacement="stacked"
+              formControlName="notas"
+              placeholder="Notas adicionales"
+              rows="3">
+            </ion-textarea>
+          </ion-item>
+        </div>
+
+        <div class="button-container">
+          <ion-button
+            expand="block"
+            type="submit"
+            [disabled]="!clienteForm.valid"
+            color="primary">
+            <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+            Actualizar Cliente
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Modal de detalles del cliente -->
+<ion-modal [isOpen]="isDetailModalOpen" (willDismiss)="closeModals()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Detalles del Cliente</ion-title>
+        <ion-button slot="end" fill="clear" (click)="closeModals()">
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-toolbar>
+    </ion-header>
+    
+    <ion-content *ngIf="selectedCliente">
+      <div class="detail-container">
+        <!-- Avatar y nombre -->
+        <div class="cliente-header">
+          <div class="cliente-avatar-large">
+            <ion-text color="primary">
+              <strong>{{ getClienteInitials(selectedCliente) }}</strong>
+            </ion-text>
+          </div>
+          <ion-text>
+            <h1>{{ selectedCliente.nombre }} {{ selectedCliente.apellido }}</h1>
+          </ion-text>
+        </div>
+
+        <!-- Información de contacto -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="call-outline"></ion-icon>
+              Información de Contacto
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="info-item" *ngIf="selectedCliente.email">
+              <ion-icon name="mail-outline" color="primary"></ion-icon>
+              <div>
+                <strong>Email:</strong>
+                <p>{{ selectedCliente.email }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item" *ngIf="selectedCliente.telefono">
+              <ion-icon name="call-outline" color="primary"></ion-icon>
+              <div>
+                <strong>Teléfono:</strong>
+                <p>{{ selectedCliente.telefono }}</p>
+              </div>
+            </div>
+
+            <div class="info-item" *ngIf="selectedCliente.direccion">
+              <ion-icon name="location-outline" color="primary"></ion-icon>
+              <div>
+                <strong>Dirección:</strong>
+                <p>{{ selectedCliente.direccion }}</p>
+              </div>
+            </div>
+
+            <div class="info-item" *ngIf="selectedCliente.cedula">
+              <ion-icon name="card-outline" color="primary"></ion-icon>
+              <div>
+                <strong>Cédula:</strong>
+                <p>{{ selectedCliente.cedula }}</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Información adicional -->
+        <ion-card *ngIf="selectedCliente.notas">
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="document-text-outline"></ion-icon>
+              Notas
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p>{{ selectedCliente.notas }}</p>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Información del sistema -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="information-circle-outline"></ion-icon>
+              Información del Sistema
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="info-item">
+              <ion-icon name="calendar-outline" color="primary"></ion-icon>
+              <div>
+                <strong>Fecha de Registro:</strong>
+                <p>{{ formatDate(selectedCliente.fecha_registro) }}</p>
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <ion-icon name="finger-print-outline" color="primary"></ion-icon>
+              <div>
+                <strong>ID del Cliente:</strong>
+                <p>{{ selectedCliente.id }}</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Botones de acción -->
+        <div class="action-buttons-container">
+          <ion-button expand="block" color="primary" (click)="openEditModal(selectedCliente); closeModals()">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Editar Cliente
+          </ion-button>
+          
+          <ion-button expand="block" color="danger" fill="outline" (click)="confirmDelete(selectedCliente); closeModals()">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            Eliminar Cliente
+          </ion-button>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

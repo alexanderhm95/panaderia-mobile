@@ -1,0 +1,27 @@
+﻿.inventory-container {
+  padding: 16px;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+ion-segment {
+  margin-bottom: 16px;
+}
+
+ion-searchbar {
+  margin-bottom: 8px;
+}
+
+ion-badge {
+  margin-bottom: 4px;
+}

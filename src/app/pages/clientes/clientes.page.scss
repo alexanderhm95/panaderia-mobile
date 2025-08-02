@@ -1,0 +1,270 @@
+﻿ion-content {
+  --background: #f8f9fa;
+}
+
+.search-filter-container {
+  padding: 8px;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.stats-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  text-align: center;
+}
+
+.stat-item h3 {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.stat-item p {
+  font-size: 12px;
+  margin: 4px 0 0 0;
+}
+
+.cliente-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(56, 128, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+}
+
+.cliente-avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(56, 128, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin: 20px auto;
+}
+
+.cliente-info {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.no-results ion-icon {
+  margin-bottom: 16px;
+}
+
+.no-results h3 {
+  margin: 0 0 8px 0;
+}
+
+.no-results p {
+  margin: 0 0 16px 0;
+}
+
+/* Modal styles */
+.form-container {
+  padding: 16px;
+}
+
+.form-container ion-item {
+  --background: white;
+  --border-color: transparent;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.button-container {
+  padding: 16px;
+}
+
+.detail-container {
+  padding: 16px;
+}
+
+.cliente-header {
+  text-align: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 20px;
+}
+
+.cliente-header h1 {
+  margin: 16px 0 0 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-item div {
+  flex: 1;
+}
+
+.info-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.info-item p {
+  margin: 0;
+  color: #666;
+}
+
+.action-buttons-container {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+ion-item {
+  --background: white;
+  --border-color: transparent;
+  border-radius: 8px;
+  margin: 8px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+ion-chip {
+  font-size: 10px;
+  height: 20px;
+}
+
+ion-fab {
+  margin: 16px;
+}
+
+ion-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+ion-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+/* Form validation styles */
+.ion-invalid {
+  --border-color: #eb445a;
+  --color: #eb445a;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .stat-item h3 {
+    font-size: 20px;
+  }
+  
+  ion-item {
+    margin: 4px 8px;
+  }
+  
+  .stats-card {
+    margin: 8px;
+  }
+  
+  .cliente-avatar {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .detail-container {
+    padding: 12px;
+  }
+  
+  .form-container {
+    padding: 12px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  ion-content {
+    --background: #121212;
+  }
+  
+  .search-filter-container {
+    background: #1e1e1e;
+    border-bottom-color: #333;
+  }
+  
+  ion-item {
+    --background: #1e1e1e;
+  }
+  
+  ion-card {
+    --background: #1e1e1e;
+  }
+  
+  .cliente-header {
+    border-bottom-color: #333;
+  }
+  
+  .info-item strong {
+    color: #fff;
+  }
+  
+  .info-item p {
+    color: #ccc;
+  }
+}
